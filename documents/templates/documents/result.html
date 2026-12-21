@@ -1,0 +1,582 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contract Comparison Report | ContractLens AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #263445;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: linear-gradient(135deg, #101827, #1e4775);
+            color: white;
+            padding: 25px 7%;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header h1 span {
+            color: #60b5ff;
+        }
+
+        .header p {
+            color: #d4e3f5;
+            font-size: 14px;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            font-size: 27px;
+            color: #173b67;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* NOTICE */
+
+        .notice {
+            background: #fff7df;
+            border: 1px solid #f2d68c;
+            color: #805b12;
+            padding: 16px;
+            border-radius: 9px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #2585d8;
+        }
+
+        .card h3 {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            color: #173b67;
+        }
+
+        .unchanged {
+            border-left-color: #16a34a;
+        }
+
+        .modified {
+            border-left-color: #e59b19;
+        }
+
+        .added {
+            border-left-color: #2585d8;
+        }
+
+        .deleted {
+            border-left-color: #dc4444;
+        }
+
+        /* SECTION TITLE */
+
+        .section-title {
+            font-size: 22px;
+            color: #173b67;
+            margin-bottom: 20px;
+        }
+
+        /* COMPARISON BOX */
+
+        .comparison-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-header h3 {
+            color: #173b67;
+            font-size: 18px;
+        }
+
+        /* STATUS BADGES */
+
+        .badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-unchanged {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-modified {
+            background: #fef3c7;
+            color: #a16207;
+        }
+
+        .badge-added {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-deleted {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* CLAUSE GRID */
+
+        .clause-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .clause {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .clause h4 {
+            color: #1769aa;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .clause p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #475569;
+            white-space: pre-wrap;
+        }
+
+        /* SIMILARITY */
+
+        .similarity {
+            margin-top: 22px;
+        }
+
+        .similarity-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2585d8;
+            border-radius: 10px;
+        }
+
+        /* EMPTY MESSAGE */
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+            background: white;
+            border-radius: 12px;
+        }
+
+        /* BACK BUTTON */
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 14px 24px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #104d80;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #8793a1;
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width: 1000px) {
+            .summary {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .clause-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-box {
+                padding: 17px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>ContractLens <span>AI</span></h1>
+
+        <p>AI-Powered Contract Comparison System</p>
+
+    </div>
+
+
+    <!-- MAIN CONTAINER -->
+
+    <div class="container">
+
+
+        <!-- PAGE TITLE -->
+
+        <div class="page-title">
+
+            <h2>Contract Comparison Report</h2>
+
+            <p>
+                Analyze differences and similarities between
+                your uploaded contracts.
+            </p>
+
+        </div>
+
+
+        <!-- DISCLAIMER -->
+
+        <div class="notice">
+
+            <strong>Important Notice:</strong>
+
+            Similarity scores are experimental AI estimates.
+            They do not establish legal equivalence.
+            Please review important contract changes carefully.
+
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary">
+
+            <div class="card">
+
+                <h3>Total Comparisons</h3>
+
+                <h2>{{ summary.total }}</h2>
+
+            </div>
+
+
+            <div class="card unchanged">
+
+                <h3>Unchanged Clauses</h3>
+
+                <h2>{{ summary.unchanged }}</h2>
+
+            </div>
+
+
+            <div class="card modified">
+
+                <h3>Modified Clauses</h3>
+
+                <h2>{{ summary.modified }}</h2>
+
+            </div>
+
+
+            <div class="card added">
+
+                <h3>Added Clauses</h3>
+
+                <h2>{{ summary.added }}</h2>
+
+            </div>
+
+
+            <div class="card deleted">
+
+                <h3>Deleted Clauses</h3>
+
+                <h2>{{ summary.deleted }}</h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- DETAILED COMPARISON -->
+
+        <h2 class="section-title">
+            Detailed Clause Comparison
+        </h2>
+
+
+        {% for item in results %}
+
+            <div class="comparison-box">
+
+
+                <!-- COMPARISON HEADER -->
+
+                <div class="comparison-header">
+
+                    <h3>
+                        Clause Comparison #{{ forloop.counter }}
+                    </h3>
+
+
+                    {% if item.status == "Unchanged" %}
+
+                        <span class="badge badge-unchanged">
+                            Unchanged
+                        </span>
+
+                    {% elif item.status == "Modified" %}
+
+                        <span class="badge badge-modified">
+                            Modified
+                        </span>
+
+                    {% elif item.status == "Added" %}
+
+                        <span class="badge badge-added">
+                            Added
+                        </span>
+
+                    {% elif item.status == "Deleted" %}
+
+                        <span class="badge badge-deleted">
+                            Deleted
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CONTRACT TEXT -->
+
+                <div class="clause-grid">
+
+
+                    <!-- CONTRACT A -->
+
+                    <div class="clause">
+
+                        <h4>
+                            Contract A:
+                            {{ item.clause_a|default:"Not Present" }}
+                        </h4>
+
+                        <p>
+                            {% if item.text_a %}
+                                {{ item.text_a }}
+                            {% else %}
+                                This clause is not present in Contract A.
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+
+                    <!-- CONTRACT B -->
+
+                    <div class="clause">
+
+                        <h4>
+                            Contract B:
+                            {{ item.clause_b|default:"Not Present" }}
+                        </h4>
+
+                        <p>
+                            {% if item.text_b %}
+                                {{ item.text_b }}
+                            {% else %}
+                                This clause is not present in Contract B.
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- SIMILARITY SCORE -->
+
+                <div class="similarity">
+
+                    <div class="similarity-label">
+
+                        <span>Semantic Similarity</span>
+
+                        <span>{{ item.similarity }}%</span>
+
+                    </div>
+
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar"
+                            style="width: {{ item.similarity }}%;"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+
+                <h3>No Comparison Results Found</h3>
+
+                <p>
+                    Please upload valid contracts and try again.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- BACK BUTTON -->
+
+        <a href="/" class="back-btn">
+            ← Compare Another Contract
+        </a>
+
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <p>
+            ContractLens AI | Intelligent Document Analysis
+        </p>
+
+    </div>
+
+
+</body>
+
+</html>
+```
